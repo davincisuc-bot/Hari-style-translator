@@ -1,19 +1,393 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>취향 번역기 · 테스트</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f1">
+<title>취향 번역기</title>
+<meta name="description" content="말로 쓰거나 사진만 골라서 내게 맞는 헤어 스타일을 찾고, 미용사에게 보여줄 상담 카드를 만들어요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f6f4f1;color:#1d1b19}
-main{max-width:440px;margin:0 auto;padding:40px 20px}
-h1{font-size:28px;margin:0 0 6px}h1 span{color:#c8553d}
-p{color:#5c5752;line-height:1.55;margin:0 0 24px}
-a.c{display:block;background:#fff;border:1px solid #e4dfd8;border-radius:16px;padding:18px;margin-bottom:14px;text-decoration:none;color:inherit}
-a.c b{display:block;font-size:18px;margin-bottom:4px}a.c small{color:#5c5752;line-height:1.5}
-a.c:active{background:#f0ece6}
-.n{font-size:13px;color:#7a746e;line-height:1.5;margin-top:20px}
-</style></head><body><main>
-<h1>취향 번역기<span>.</span></h1>
-<p>어울리는 머리 스타일을 찾는 서비스의 테스트 버전이에요. 두 가지 방식을 해 보고 어떤 게 더 편했는지 알려 주세요.</p>
-<a class="c" href="worldcup.html"><b>A · 사진 골라서 찾기</b><small>마음에 드는 사진을 고르고, 둘씩 비교해서 하나로 좁혀요.</small></a>
-<a class="c" href="ver2.html"><b>B · 말로 설명해서 찾기</b><small>원하는 머리를 글로 쓰고, 사진을 보며 다듬어요.</small></a>
-<p class="n">사진은 모두 AI로 만든 예시 이미지예요(실제 사람·미용실 사진이 아님). 테스트용 시제품이라 입력한 내용은 어디에도 저장되지 않아요.</p>
-</main></body></html>
+:root{color-scheme:light;--bg:#f7f5f1;--ink:#1b1a18;--mute:#6b665f;--line:#dcd6cd;--card:#fff;--soft:#efe9e1;--acc:#d9553b;--accs:#f6ddd5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 10px;border-bottom:1px solid var(--line);font-weight:700;position:sticky;top:0;background:var(--bg);z-index:2}
+.bar small{font-weight:500;color:var(--mute);font-size:13px}
+.scr{flex:1;padding:18px 20px 32px}
+@media(min-width:700px){body{padding:24px 0}.app{border:10px solid var(--ink);border-radius:40px;min-height:0;height:min(860px,calc(100dvh - 48px));overflow:hidden;box-shadow:0 20px 50px -20px #0005}.scr{overflow-y:auto}}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding-top:18vh}
+@media(min-width:700px){.hero{padding-top:150px}}
+.logo{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.logo span{color:var(--acc)}
+.box{display:flex;width:100%;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:28px;background:var(--card);padding:5px 5px 5px 18px;box-shadow:0 3px 14px -6px #0003}
+.box:focus-within{border-color:var(--acc)}
+.box textarea{border:0;padding:10px 0;resize:none;background:transparent;flex:1;outline:none;font-size:16px}
+.go{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;flex:none;font-size:20px;font-weight:700}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn2{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--soft);font-size:14px}
+.link{background:none;border:0;color:var(--mute);padding:8px 0;min-height:44px;font-size:15px}
+.link.in{min-height:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.note{font-size:13px;color:var(--mute)}
+h2{font-size:19px;line-height:1.3;margin:2px 0 2px;letter-spacing:-.01em}
+h3{font-size:16px;margin:18px 0 8px}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;border:0;font-weight:700;font-size:16px;margin-top:12px}
+.pri{background:var(--acc);color:#fff}
+.pri:disabled{opacity:.45;cursor:default}
+.sec{background:var(--soft)}
+.ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft)}
+.g9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.p9{position:relative;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.p9.on{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc)}
+.ck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 10px;font-size:13px;background:var(--accs)}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-top:-8px}
+.big{width:min(230px,58%);margin:0 auto;border-radius:20px;overflow:hidden;border:1.5px solid var(--line)}
+.big.sm{width:min(190px,48%)}
+.nm{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+.nm h2{margin:0;font-size:26px;font-weight:800}
+.phnote{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.o3{padding:0;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-align:center}
+.o3 b{display:block;padding:8px 4px;font-size:14.5px}
+.o3 .ph{aspect-ratio:1/1.1}
+.o3.na{display:grid;place-items:center;color:var(--mute);font-size:13px;background:var(--soft);min-height:150px;border-style:dashed}
+.more{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;background:none;text-align:left}
+.more b{display:block;font-size:15px}
+.more span{font-size:13px;color:var(--mute)}
+.more i{font-style:normal;font-size:20px;color:var(--mute)}
+.sayrow{display:flex;gap:6px;margin-top:12px}
+.say{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px;min-height:48px}
+.adj{margin-top:12px;border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+.adj .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.vg{display:grid;grid-template-columns:48px repeat(3,minmax(0,1fr));gap:7px;align-items:center}
+.vg .ch{text-align:center;font-size:14px;font-weight:600;color:var(--mute)}
+.vg .ch.now{color:var(--ink)}
+.vg .rl{font-size:14px;font-weight:700}
+.vc{position:relative;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.vc.cur{border-color:#a9a29a}
+.vc.on{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc)}
+.vc .ck{width:20px;height:20px;font-size:12px;top:4px;right:4px}
+.vc.na{aspect-ratio:4/5;display:grid;place-items:center;font-size:12.5px;color:var(--mute);background:var(--soft);border-color:transparent;cursor:default}
+.arun{display:flex;gap:8px;margin-top:12px}
+.arun .btn2{flex:1;min-height:46px;font-size:15px}
+.arun .go2{background:var(--acc);color:#fff;font-weight:700}
+.arun button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.card .top{display:flex;gap:14px;align-items:center}
+.card .top .ph{width:96px;border-radius:12px;flex:none}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:3px 0}
+blockquote{margin:6px 0 0;padding:10px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0}
+.toast{font-size:13px;color:var(--acc);text-align:center;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="bar"><span>취향 번역기</span><small id="hd"></small></div>
+<div class="scr" id="app"></div>
+</div>
+<script>
+{
+const st={g:'m',ph:0};
+const P=['L','S','V','F','W'];
+const PN={L:['기장','짧게','길게'],S:['옆 볼륨','붙게','뜨게'],V:['정수리','납작','풍성'],F:['앞머리','이마 보임','내림'],W:['웨이브','직모','컬']};
+const D=[
+['댄디컷',.25,.3,.4,.6,0,0,'내린머리·자연스러움','옆·뒤는 자연스럽게 짧게, 윗머리는 내려서 눈썹 위'],
+['다운펌 댄디컷',.25,.05,.45,.6,0,0,'옆머리 붙임·투블럭 없음','옆 기장은 유지하고 다운펌으로 눌러주기'],
+['리프컷',.38,.15,.5,.72,.1,0,'긴 앞머리·옆 다운펌','앞머리를 길게 남겨 옆으로 흘리고, 옆은 다운펌'],
+['가일컷',.3,.15,.5,.38,.1,0,'한쪽 이마·가르마','앞머리 한쪽만 살짝 올려 이마 일부가 보이게'],
+['애즈펌',.3,.2,.65,.45,.4,0,'쉼표 앞머리·컬','앞머리 끝을 쉼표 모양으로 말아 주는 펌'],
+['쉐도우펌',.32,.25,.6,.65,.35,0,'자연 컬·내린머리','힘을 빼고 자연스러운 컬이 생기게'],
+['크롭컷',.12,.1,.3,.55,0,1,'아주 짧게·관리 쉬움','윗머리를 짧게 쳐서 앞으로 내리고 옆은 짧게'],
+['투블럭 내린머리',.25,0,.45,.65,0,1,'투블럭·내린머리','옆·뒤 투블럭, 윗머리는 덮어서 내림'],
+['아이비리그컷',.15,.05,.4,.12,0,1,'이마 보임·단정','앞머리를 짧게 올려 넘기고 옆은 짧게'],
+['슬릭백',.3,.05,.3,.02,0,1,'넘긴 머리·포마드','윗머리 길이를 남겨 뒤로 넘기고 옆은 짧게'],
+['포마드 가르마',.25,.1,.55,.08,0,1,'가르마·넘김','7:3 가르마로 넘기고 옆은 짧게 정리'],
+['가르마펌',.35,.2,.7,.3,.3,0,'가르마·볼륨','가르마 방향을 잡아 뿌리 볼륨과 컬 넣기'],
+['뿌리 볼륨 내린머리',.28,.2,.8,.6,.05,0,'정수리 볼륨·펌 티 없음','정수리만 뿌리 볼륨펌, 윗머리 층 살짝 조절'],
+['단정한 6:4 가르마',.25,.1,.45,.22,0,0,'이마 보임·과하지 않음','이마가 보이게 6:4로 넘기고 옆은 다운펌, 볼륨은 적당히'],
+['울프컷',.6,.35,.7,.6,.2,0,'층 많음·개성','윗머리 층을 많이 내고 뒷머리는 길게 남기기'],
+['허쉬컷',.7,.4,.65,.65,.3,0,'레이어드·가벼움','얼굴 주변 층을 많이 내서 가볍게'],
+['레이어드 C컬',.85,.35,.5,.5,.4,0,'긴 머리·끝 컬','긴 기장에 층을 내고 끝만 C컬'],
+['보브컷',.5,.4,.35,.7,0,0,'턱선 단발·일자','턱선 일자 단발, 앞머리 내림'],
+['단발 C컬',.55,.3,.45,.55,.3,0,'단발·끝 컬','턱~목 단발, 끝을 안으로 C컬'],
+['시스루뱅 단발',.55,.3,.4,.78,.1,0,'얇은 앞머리·단발','얇게 비치는 앞머리에 목선 단발'],
+['태슬컷',.6,.3,.3,.4,0,0,'일자 끝선·깔끔','어깨 위 일자 끝선, 층 없이 무게감'],
+['빌드펌',.9,.45,.55,.4,.7,0,'긴 머리·굵은 웨이브','긴 기장에 굵고 자연스러운 웨이브'],
+['히피펌',.8,.7,.7,.5,1,0,'풍성·잔 웨이브','전체에 잔 웨이브, 볼륨 크게'],
+['거지존 정리컷',.45,.25,.5,.6,.15,0,'기르는 중·끝선 정리','전체 기장은 유지하고 끝선과 무게감만 정리'],
+['내추럴 장발',.75,.3,.4,.5,.2,0,'긴 머리·자연스러움','어깨 근처까지 기르고 끝만 가볍게'],
+['이마 보이는 단발',.5,.25,.45,.15,.1,0,'이마 보임·단정 단발','앞머리를 넘겨 이마가 보이는 턱선 단발'],
+['내린 가르마 미디움',.42,.25,.55,.35,.15,0,'귀 덮는 기장·가르마','귀를 덮는 기장에 자연스러운 가르마']
+].map((a,i)=>({id:i,name:a[0],L:a[1],S:a[2],V:a[3],F:a[4],W:a[5],U:a[6],tags:a[7].split('·'),spec:a[8],g:(i>=14&&i<=25)?'f':'m'}));
+const pool=()=>D.filter(x=>x.g===(st.g||'m'));
+
+const EX=['옆머리가 뜨는데 투블럭은 싫어요','정수리가 납작한데 파마한 티는 안 나게','다음 주 면접인데 너무 꾸민 느낌은 싫어요','기르는 중인데 거지존을 덜 지저분하게','출근할 땐 단정하게, 쉴 땐 와일드하게. 길지 않은 남자 머리, 회계 사무직이에요'];
+const VA={0:'01',2:'03',3:'04',5:'06',10:'11'};
+const VK={"01": ["front_long", "front_short", "len_long", "len_short", "perm_on", "side_long", "side_short"], "03": ["front_long", "front_short", "len_long", "len_short", "perm_on", "side_long", "side_short"], "04": ["front_long", "front_short", "len_long", "len_short", "perm_on", "side_long", "side_short"], "06": ["front_long", "front_short", "len_long", "len_short", "perm_off", "side_long", "side_short"], "11": ["front_long", "front_short", "len_long", "len_short", "perm_on", "side_long", "side_short"]};
+const PART={front:{n:'앞머리',k:'F',lo:['앞머리 더 짧게','front_short',-.2],hi:['앞머리 더 길게','front_long',.2]},
+side:{n:'옆머리',k:'S',lo:['옆머리 더 짧게','side_short',-.2],hi:['옆머리 더 길게','side_long',.2]},
+len:{n:'길이',k:'L',lo:['전체 더 짧게','len_short',-.15],hi:['전체 더 길게','len_long',.15]},
+perm:{n:'펌',k:'W',lo:['펌 빼고','perm_off',-.25],hi:['펌 넣고','perm_on',.25]}};
+
+const R=[
+[/옆머리.*(뜨|뜬|떠)/,'옆머리 착 붙게',['S',.05,3]],
+[/투블럭.*(싫|없|말고|빼)/,'투블럭 없이','noU'],
+[/정수리|납작|뿌리/,'정수리 볼륨',['V',.8,3]],
+[/(파마|펌).*티|티.*안/,'펌 티 안 나게',['W',.05,3]],
+[/면접/,'이마·눈썹 보이게',['F',.2,3]],
+[/면접|단정|출근|사무직|회사/,'단정하게',['W',.05,1],['V',.45,1],['F',.35,1]],
+[/꾸민|과하/,'과하지 않게',['V',.45,2],['W',.05,1]],
+[/기르|거지존/,'지금 기장 유지',['L',.48,3]],
+[/거지존|지저분/,'끝선만 정리',['V',.5,1]],
+[/짧|길지 않/,'짧은 기장',['L',.25,3]],
+[/와일드|힙|자유/,'쉴 땐 와일드하게',['W',.3,1],['V',.65,1]],
+[/남자/,'남자 머리',['L',.28,1]],
+[/여자|단발/,'단발 기장',['L',.52,2]],
+[/컬|웨이브|펌(?!.*티)/,'컬 있게',['W',.45,2]],
+[/앞머리.*(내|덮)/,'앞머리 내림',['F',.7,2]]
+];
+
+const kwRules=q=>{
+const o=[];
+for(const [re,label,...fx] of R){if(!re.test(q))continue;o.push({label,fx:fx.filter(f=>f!=='noU'),noU:fx.includes('noU')?true:null})}
+if(/투블럭/.test(q)&&!o.some(r=>r.noU))o.push({label:'투블럭 OK',fx:[],noU:false});
+return o;
+};
+const kwTweak=t=>{
+const m=[[/짧/,'L',-.15],[/길/,'L',.15],[/붙|가라앉/,'S',-.15],[/뜨|뜬/,'S',-.15],[/볼륨.*(더|많|살)|풍성/,'V',.15],[/볼륨.*(덜|빼|적)|차분/,'V',-.15],[/이마|넘기|올리/,'F',-.2],[/앞머리.*(내|덮)/,'F',.2],[/컬|웨이브|펌/,'W',.2],[/직모|생머리/,'W',-.2]];
+const fx=m.filter(([re])=>re.test(t)).map(([,k,dv])=>[k,dv]);
+return fx.length?{label:t.slice(0,14),fx}:null;
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=x=>Math.max(0,Math.min(1,x));
+const dist=(a,b)=>P.reduce((s,k)=>s+(a[k]-b[k])**2,0)/5+(a.U!==b.U?.02:0);
+const src=x=>`img/${String(x.id+1).padStart(2,'0')}.jpg`;
+const vsrc=(pre,key)=>`img/v2/${pre}_${key}.jpg`;
+const curSrc=()=>st.img||src(D[st.cur]);
+
+function reset(){
+Object.assign(st,{scr:'ask',q:'',rules:[],t:{},w:{},noU:null,shown:[],liked:new Set(),seen:new Set(),dis:[],cur:null,img:null,mods:[],fxs:[],ph2:'',sel:{},hist:[],msg:'',n:0});
+P.forEach(k=>{st.t[k]=.5;st.w[k]=0});
+}
+function setT(k,v,wt){st.t[k]=(st.t[k]*st.w[k]+v*wt)/(st.w[k]+wt);st.w[k]+=wt}
+function interpret(){
+P.forEach(k=>{st.t[k]=.5;st.w[k]=0});st.noU=null;
+for(const r of st.rules){r.fx.forEach(f=>setT(...f));if(r.noU!==null)st.noU=r.noU}
+}
+function score(it,t,w,noU){
+let d=0,ws=0;for(const k of P){d+=w[k]*(it[k]-t[k])**2;ws+=w[k]}
+d=ws?d/ws:0;
+if(noU===true&&it.U)d+=1;if(noU===false&&!it.U)d+=.08;
+for(const x of st.dis){const e=dist(it,x);if(e<.03)d+=(.03-e)*.5}
+return d;
+}
+function nine(){
+let c=pool().filter(x=>!st.seen.has(x.id));
+const fresh=c.length;
+if(c.length<9)c=c.concat(pool().filter(x=>st.seen.has(x.id)&&!st.shown.some(s=>s.id===x.id)));
+if(c.length<9)c=c.concat(pool().filter(x=>!c.includes(x)));
+const div=st.rules.length?.6:2,out=[];
+while(out.length<9&&c.length){
+let bi=0,bv=1e9;
+c.forEach((x,i)=>{const m=out.length?Math.min(...out.map(o=>dist(o,x))):0;const v=score(x,st.t,st.w,st.noU)-div*Math.min(m,.06)+(i>=fresh?.5:0);if(v<bv){bv=v;bi=i}});
+out.push(c.splice(bi,1)[0]);
+}
+if(fresh<9)st.seen.clear();
+out.forEach(x=>st.seen.add(x.id));st.n+=out.length;st.shown=out;
+}
+function best(){
+let b=null,bv=1e9;
+pool().forEach(x=>{const v=score(x,st.t,st.w,st.noU)-(st.liked.has(x.id)?.012:0);if(v<bv){bv=v;b=x}});
+return b;
+}
+function setCur(id){st.cur=id;st.img=null;st.mods=[];st.fxs=[];st.ph2='';st.sel={};st.msg=''}
+function snap(){st.hist.push({cur:st.cur,img:st.img,mods:[...st.mods],fxs:[...st.fxs],ph2:st.ph2})}
+
+/* 결과 화면의 사진 3장: 더 짧게 / 비슷한 스타일 / 더 길게 (모두 다른 스타일) */
+function styleToward(k,dv){
+const x=D[st.cur];let b=null,bd=9;
+for(const y of pool()){if(y.id===x.id)continue;if((y[k]-x[k])*dv<=.02)continue;
+let d=0;for(const a of P){const tg=a===k?cl(x[a]+dv):x[a];d+=(a===k?2.5:1)*(y[a]-tg)**2}
+if(st.liked.has(y.id))d-=.01;
+if(d<bd){bd=d;b=y}}
+return b;
+}
+function similarStyle(){
+const x=D[st.cur];let b=null,bd=9;
+for(const y of pool()){if(y.id===x.id)continue;const d=dist(x,y)-(st.liked.has(y.id)?.01:0);if(d<bd){bd=d;b=y}}
+return b;
+}
+function opts(){return[['더 짧게',styleToward('L',-.15)],['비슷한 스타일',similarStyle()],['더 길게',styleToward('L',.15)]]}
+
+/* 자세히 바꿔보기: 부위별 짧게/지금/길게 사진 */
+function slot(part,dir){
+const x=D[st.cur],p=PART[part],[cap,key,dv]=p[dir],pre=VA[x.id];
+if(pre&&VK[pre]&&VK[pre].includes(key))return{src:vsrc(pre,key),cap};
+let b=null,bd=9;
+for(const y of pool()){if(y.id===x.id)continue;if((y[p.k]-x[p.k])*dv<=0)continue;
+let d=0;for(const k of P){const tg=k===p.k?cl(x[k]+dv):x[k];d+=(k===p.k?2.5:1)*(y[k]-tg)**2}
+if(d<bd){bd=d;b=y}}
+return b&&bd<.2?{src:src(b),cap,sub:b.name}:null;
+}
+function picks(){return Object.entries(st.sel).filter(([,d])=>d).map(([k,d])=>[PART[k].k,PART[k][d][2],PART[k][d][0]])}
+/* fx: [[축, 변화량, 이름]] → 가장 가까운 예시 사진 (다른 스타일 + 지금 스타일의 변형 사진 + 지금 사진) */
+function nearest(fx){
+const x=D[st.cur],tg={},wt={};P.forEach(k=>{tg[k]=x[k];wt[k]=1});
+fx.forEach(([a,dv])=>{tg[a]=cl(tg[a]+dv);wt[a]=3});
+const dd=v=>P.reduce((s,k)=>s+wt[k]*(v[k]-tg[k])**2,0);
+const c=[],pre=VA[x.id];
+pool().forEach(y=>{if(y.id!==x.id)c.push({src:src(y),v:y,sub:y.name})});
+if(pre&&VK[pre])Object.values(PART).forEach(pp=>['lo','hi'].forEach(d=>{const [cap,key,dv]=pp[d];if(VK[pre].includes(key)){const v={...x};v[pp.k]=cl(x[pp.k]+dv);c.push({src:vsrc(pre,key),v,sub:`${x.name} · ${cap}`,vr:1})}}));
+c.push({src:src(x),v:x,sub:null});
+let b=c[0],bd=1e9;c.forEach(o=>{const e=dd(o.v);if(e<bd){bd=e;b=o}});
+return b;
+}
+function applyFx(fx,labels){
+snap();
+const nb=nearest([...st.fxs,...fx]);st.fxs=[...st.fxs,...fx];
+st.mods=[...st.mods.filter(m=>!labels.includes(m)),...labels];
+st.img=nb.sub?nb.src:null;
+st.ph2=!nb.sub?'딱 맞는 예시 사진이 없어 지금 사진을 보여줘요':!nb.vr?`가장 가까운 예시 사진: ${nb.sub}`:'';
+fx.forEach(([a,dv])=>{st.t[a]=cl(st.t[a]+dv*.8);st.w[a]+=.6});
+}
+
+function specs(p){
+const s=[];
+s.push(p.L<.2?'윗머리 아주 짧게':p.L<.35?'귀 위로 짧은 기장':p.L<.5?'귀를 덮는 기장':p.L<.7?'턱~목 기장':'어깨 근처 기장');
+s.push(p.U?'옆·뒤 투블럭':'투블럭 없이 옆·뒤 자연스럽게 연결');
+if(p.S<.15)s.push('옆머리 다운펌으로 눌러주기');
+s.push(p.V>.65?'정수리 뿌리 볼륨':p.V<.35?'볼륨 최소':'볼륨은 적당히');
+s.push(p.F<.2?'이마가 드러나게 넘김':p.F<.45?'가르마 / 한쪽 넘김':p.F<.7?'눈썹 위 앞머리':'눈썹을 덮는 앞머리');
+s.push(p.W>.6?'전체 펌 (굵은 웨이브)':p.W>.25?'자연스러운 컬':'펌 없이, 또는 티 안 나게');
+return s;
+}
+const modded=()=>{const x={...D[st.cur]};st.fxs.forEach(([a,dv])=>{x[a]=cl(x[a]+dv)});return x};
+function taste(){
+const o=[];
+P.forEach(k=>{if(st.w[k]>=1.5){const v=st.t[k];o.push(`${PN[k][0]}: ${v<.34?PN[k][1]:v>.66?PN[k][2]:'중간'}`)}});
+if(st.noU)o.push('투블럭 없이');
+return o;
+}
+const gtxt=()=>`<p class="note" style="text-align:center">${st.scr==='pick'?'AI로 만든 예시 이미지예요. ':''}${st.g==='f'?'여자':'남자'} 기준 · <button class="link in" data-a="gchg">바꾸기</button></p>`;
+
+function render(){
+const a=$('app');let h='';
+$('hd').textContent=st.scr==='card'?'상담 카드':st.scr==='detail'?'자세히 바꿔보기':'';
+if(st.scr==='ask'){
+h=`<div class="hero"><div class="logo">취향 번역기<span>.</span></div>
+<p class="note" style="margin:-6px 0 4px">원하는 머리를 말로 쓰거나, 사진만 골라도 돼요</p>
+<div class="box"><textarea id="q" rows="2" aria-label="원하는 머리를 말로 쓰기" placeholder="${esc(EX[st.ph%EX.length])}">${esc(st.q)}</textarea><button class="go" data-a="go" aria-label="추천 받기">→</button></div>
+<div class="row2"><button class="btn2" data-a="go">추천 받기</button><button class="btn2" data-a="lucky">그냥 사진부터 볼래요</button></div>
+<button class="link" data-a="ex">예시 문장 넣기</button>
+${gtxt()}</div>`;
+}else if(st.scr==='pick'){
+const n=st.liked.size,rl=st.rules.map(r=>r.label);
+h=`<h2>마음에 드는 머리를 모두 골라주세요</h2>
+<p class="note" style="margin:0">조금이라도 괜찮으면 눌러요. 하나만 결정할 필요 없어요.</p>
+${rl.length?`<div class="chips" style="margin-top:8px"><span class="note">반영한 말:</span>${rl.map(l=>`<span class="chip">${esc(l)}</span>`).join('')}</div>`:''}
+<div class="g9">${st.shown.map(x=>`<button class="p9 ${st.liked.has(x.id)?'on':''}" data-a="like" data-i="${x.id}" aria-pressed="${st.liked.has(x.id)}" aria-label="${esc(x.name)}"><img class="ph" src="${src(x)}" alt="" loading="lazy">${st.liked.has(x.id)?'<span class="ck">✓</span>':''}</button>`).join('')}</div>
+<button class="btn pri" data-a="done" ${n?'':'disabled'}>${n?`다 골랐어요 · ${n}장`:'마음에 드는 사진을 눌러 주세요'}</button>
+<button class="link" data-a="more" style="display:block;margin:4px auto 0">마음에 드는 게 없어요 · 다른 사진 보기</button>
+${gtxt()}`;
+}else if(st.scr==='result'){
+const x=D[st.cur];
+h=`<div class="dh"><button class="link" data-a="back">← 이전</button><span class="note">AI 예시 이미지</span></div>
+<div class="big"><img class="ph" src="${curSrc()}" alt="${esc(x.name)} 예시 사진"></div>
+${st.ph2?`<p class="phnote">${esc(st.ph2)}</p>`:''}
+<div class="nm"><h2>${esc(x.name)}</h2>${st.mods.map(m=>`<span class="chip">${esc(m)}</span>`).join('')}</div>
+<button class="btn pri" data-a="ok">이 스타일로 할래요</button>
+<h3>이건 어때요?</h3>
+<div class="g3">${opts().map(([l,y],i)=>y?`<button class="o3" data-a="opt" data-i="${y.id}"><img class="ph" src="${src(y)}" alt="${esc(y.name)}" loading="lazy"><b>${l}</b></button>`:`<div class="o3 na">${l}<br>사진 없음</div>`).join('')}</div>
+<button class="more" data-a="detail"><span><b>조금만 더 바꾸고 싶어요</b><span>앞머리 · 옆머리 · 길이 · 펌을 사진으로 골라요</span></span><i>›</i></button>
+<div class="sayrow"><input class="say" id="tt" aria-label="바꾸고 싶은 점 말로 쓰기" placeholder="말로 해도 돼요: 옆이 조금 더 짧게"><button class="btn2" data-a="say">바꾸기</button></div>
+${st.msg?`<p class="toast">${esc(st.msg)}</p>`:''}`;
+}else if(st.scr==='detail'){
+const x=D[st.cur],pk=picks(),pv=pk.length?nearest([...st.fxs,...pk]):null;
+h=`<div class="dh"><button class="link" data-a="dback">← 이전</button><span class="note">AI 예시 이미지</span></div>
+<div class="big sm"><img class="ph" src="${pv?pv.src:curSrc()}" alt="${esc(x.name)} 예시 사진"></div>
+${pv?`<p class="phnote"><b>미리보기</b> · ${pv.sub?esc(pv.sub):'지금 사진이 가장 가까워요'} · 적용을 눌러야 반영돼요</p>`:''}
+<div class="nm"><h2>${esc(x.name)}</h2>${st.mods.map(m=>`<span class="chip">${esc(m)}</span>`).join('')}</div>
+<button class="btn pri" data-a="ok">이 스타일로 할래요</button>
+<div class="adj"><div class="hd"><b>바꿔보기</b><span class="note">사진을 눌러 여러 개 골라요</span></div>
+<div class="vg"><span></span><span class="ch">짧게</span><span class="ch now">지금</span><span class="ch">길게</span>
+${Object.entries(PART).map(([k,p])=>{const d=st.sel[k]||'';
+const cell=dir=>{const s=slot(k,dir);if(!s)return `<div class="vc na">없음</div>`;const on=d===dir;return `<button class="vc ${on?'on':''}" data-a="cell" data-p="${k}" data-d="${dir}" aria-pressed="${on}" aria-label="${esc(s.cap)}"><img class="ph" src="${s.src}" alt="" loading="lazy">${on?'<span class="ck">✓</span>':''}</button>`};
+return `<span class="rl">${p.n}</span>${cell('lo')}<button class="vc ${d?'':'cur'}" data-a="cell" data-p="${k}" data-d="" aria-label="${p.n} 지금 그대로"><img class="ph" src="${curSrc()}" alt="" loading="lazy"></button>${cell('hi')}`}).join('')}
+</div>
+<p class="note" style="text-align:center;margin:8px 0 0">펌은 ‘빼고 / 지금 / 넣고’</p>
+<div class="arun"><button class="btn2" data-a="clr" ${pk.length||st.mods.length?'':'disabled'}>원래대로</button><button class="btn2 go2" data-a="apply" ${pk.length?'':'disabled'}>적용하기${pk.length?' · '+pk.length+'개':''}</button></div></div>
+<div class="sayrow"><input class="say" id="tt" aria-label="바꾸고 싶은 점 말로 쓰기" placeholder="말로 해도 돼요: 옆이 조금 더 짧게"><button class="btn2" data-a="say">바꾸기</button></div>
+${st.msg?`<p class="toast">${esc(st.msg)}</p>`:''}`;
+}else{
+const x=D[st.cur],tz=taste();
+h=`<div class="card"><div class="top"><img class="ph" src="${curSrc()}" alt="${esc(x.name)} 예시 사진"><div><p class="note" style="margin:0">미용사에게 보여 주세요</p><h2 style="margin:2px 0 0;font-size:22px">${esc(x.name)}</h2></div></div>
+<h3>손님이 한 말</h3><blockquote id="said"></blockquote>
+<h3>디자이너님께</h3><ul>${[x.spec,...st.mods.map(m=>'추가 요청: '+m),...specs(modded())].map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+${tz.length?`<h3>알게 된 취향</h3><div class="chips">${tz.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}
+</div>
+<button class="btn pri" data-a="copy">카드 내용 복사</button>
+<button class="btn sec" data-a="back">← 스타일 다시 보기</button>
+<button class="link" data-a="home" style="display:block;margin:4px auto 0">처음부터 다시</button>
+<p class="note" style="text-align:center">사진은 AI로 만든 예시예요. 입력한 내용은 저장되지 않아요.</p>`;
+}
+a.innerHTML=h;
+const s=$('said');if(s)s.textContent=st.q||'(말 없이 사진으로만 골랐어요)';
+}
+function go(scr){st.scr=scr;render();window.scrollTo(0,0);$('app').scrollTop=0}
+
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-a]');if(!b)return;
+const act=b.dataset.a,i=+b.dataset.i;
+if(act==='gchg'){st.g=st.g==='f'?'m':'f';if(st.scr==='pick'){st.liked.clear();st.seen.clear();st.shown=[];nine()}render();return}
+if(act==='ex'){st.q=EX[st.ph%EX.length];st.ph++;render();return}
+if(act==='go'||act==='lucky'){
+const q=act==='go'?$('q').value.trim():'';
+const g=st.g;reset();st.g=g;st.q=q;st.rules=q?kwRules(q):[];interpret();nine();go('pick');return}
+if(act==='like'){st.liked.has(i)?st.liked.delete(i):st.liked.add(i);render();return}
+if(act==='more'){st.dis.push(...st.shown.filter(x=>!st.liked.has(x.id)));nine();go('pick');return}
+if(act==='done'){
+const L=[...st.liked].map(id=>D[id]);
+L.forEach(x=>P.forEach(k=>setT(k,x[k],1.2/L.length*Math.min(L.length,3))));
+st.dis.push(...st.shown.filter(x=>!st.liked.has(x.id)));
+st.hist=[];setCur(best().id);go('result');return}
+if(act==='opt'){snap();const y=D[i];P.forEach(k=>{st.t[k]=st.t[k]*.7+y[k]*.3;st.w[k]+=.4});setCur(i);go('result');return}
+if(act==='back'){
+if(st.scr==='card'){go('result');return}
+const h=st.hist.pop();if(h){Object.assign(st,{cur:h.cur,img:h.img,mods:h.mods,fxs:h.fxs,ph2:h.ph2,msg:''});go('result')}else go('pick');return}
+if(act==='detail'){st.sel={};st.msg='';go('detail');return}
+if(act==='dback'){st.sel={};st.msg='';go('result');return}
+if(act==='cell'){st.sel[b.dataset.p]=b.dataset.d||null;render();return}
+if(act==='clr'){if(st.mods.length)snap();st.img=null;st.mods=[];st.fxs=[];st.ph2='';st.sel={};render();return}
+if(act==='apply'){const pk=picks();if(!pk.length)return;applyFx(pk,pk.map(p=>p[2]));st.sel={};st.msg='';go('result');return}
+if(act==='say'){
+const t=$('tt').value.trim();if(!t){$('tt').focus();return}
+const r=kwTweak(t);
+if(!r){st.msg='아직 이 말은 잘 못 알아들어요. 짧게·길게·볼륨·이마·컬 같은 말로 써 주세요.';render();return}
+applyFx(r.fx,[t.slice(0,16)]);st.sel={};st.msg='';go('result');return}
+if(act==='ok'){go('card');return}
+if(act==='home'){const g=st.g;reset();st.g=g;go('ask');return}
+if(act==='copy'){const x=D[st.cur];const txt=`[상담 카드] ${x.name} (${st.g==='f'?'여자':'남자'})\n손님이 한 말: ${st.q||'-'}\n디자이너님께:\n- ${[x.spec,...st.mods.map(m=>'추가 요청: '+m),...specs(modded())].join('\n- ')}\n알게 된 취향: ${taste().join(', ')||'-'}`;
+const done=m=>{b.textContent=m};
+try{navigator.clipboard.writeText(txt).then(()=>done('복사됐어요'),()=>done('복사가 막혔어요'))}catch(_){done('복사가 막혔어요')}
+return}
+});
+document.addEventListener('keydown',e=>{
+if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+if(e.target.id==='q'){e.preventDefault();document.querySelector('.go').click()}
+if(e.target.id==='tt'){e.preventDefault();document.querySelector('[data-a="say"]').click()}
+});
+setInterval(()=>{const q=$('q');if(q&&!q.value&&document.activeElement!==q){st.ph++;q.placeholder=EX[st.ph%EX.length]}},3500);
+reset();render();
+}
+</script>
+</body>
+</html>
