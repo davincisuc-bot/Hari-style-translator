@@ -188,7 +188,7 @@ const vsrc=(pre,key)=>`img/v2/${pre}_${key}.jpg`;
 const curSrc=()=>st.img||src(D[st.cur]);
 
 function reset(){
-Object.assign(st,{scr:'ask',q:'',rules:[],t:{},w:{},noU:null,shown:[],liked:new Set(),seen:new Set(),dis:[],cur:null,img:null,mods:[],fxs:[],ph2:'',sel:{},hist:[],msg:'',n:0});
+Object.assign(st,{scr:'ask',q:'',rules:[],t:{},w:{},noU:null,shown:[],liked:new Set(),seen:new Set(),dis:[],cur:null,img:null,mods:[],fxs:[],ph2:'',sel:{},hist:[],msg:'',n:0,from:'',msg0:''});
 P.forEach(k=>{st.t[k]=.5;st.w[k]=0});
 }
 function setT(k,v,wt){st.t[k]=(st.t[k]*st.w[k]+v*wt)/(st.w[k]+wt);st.w[k]+=wt}
@@ -305,7 +305,7 @@ h=`<div class="hero"><div class="logo">취향 번역기<span>.</span></div>
 ${gtxt()}</div>`;
 }else if(st.scr==='pick'){
 const n=st.liked.size,rl=st.rules.map(r=>r.label);
-h=`<h2>마음에 드는 머리를 모두 골라주세요</h2>
+h=`${st.msg0?`<p class="toast" style="margin:0 0 8px">${esc(st.msg0)}</p>`:''}<h2>마음에 드는 머리를 모두 골라주세요</h2>
 <p class="note" style="margin:0">조금이라도 괜찮으면 눌러요. 하나만 결정할 필요 없어요.</p>
 ${rl.length?`<div class="chips" style="margin-top:8px"><span class="note">반영한 말:</span>${rl.map(l=>`<span class="chip">${esc(l)}</span>`).join('')}</div>`:''}
 <div class="g9">${st.shown.map(x=>`<button class="p9 ${st.liked.has(x.id)?'on':''}" data-a="like" data-i="${x.id}" aria-pressed="${st.liked.has(x.id)}" aria-label="${esc(x.name)}"><img class="ph" src="${src(x)}" alt="" loading="lazy">${st.liked.has(x.id)?'<span class="ck">✓</span>':''}</button>`).join('')}</div>
@@ -315,6 +315,7 @@ ${gtxt()}`;
 }else if(st.scr==='result'){
 const x=D[st.cur];
 h=`<div class="dh"><button class="link" data-a="back">← 이전</button><span class="note">AI 예시 이미지</span></div>
+${st.from==='ask'&&!st.hist.length?`<h2 style="margin:0 0 4px">이런 스타일 어떠신가요?</h2>${st.rules.length?`<div class="chips" style="margin:0 0 10px"><span class="note">반영한 말:</span>${st.rules.map(r=>`<span class="chip">${esc(r.label)}</span>`).join('')}</div>`:''}`:''}
 <div class="big"><img class="ph" src="${curSrc()}" alt="${esc(x.name)} 예시 사진"></div>
 ${st.ph2?`<p class="phnote">${esc(st.ph2)}</p>`:''}
 <div class="nm"><h2>${esc(x.name)}</h2>${st.mods.map(m=>`<span class="chip">${esc(m)}</span>`).join('')}</div>
@@ -323,6 +324,7 @@ ${st.ph2?`<p class="phnote">${esc(st.ph2)}</p>`:''}
 <div class="g3">${opts().map(([l,y],i)=>y?`<button class="o3" data-a="opt" data-i="${y.id}"><img class="ph" src="${src(y)}" alt="${esc(y.name)}" loading="lazy"><b>${l}</b></button>`:`<div class="o3 na">${l}<br>사진 없음</div>`).join('')}</div>
 <button class="more" data-a="detail"><span><b>조금만 더 바꾸고 싶어요</b><span>앞머리 · 옆머리 · 길이 · 펌을 사진으로 골라요</span></span><i>›</i></button>
 <div class="sayrow"><input class="say" id="tt" aria-label="바꾸고 싶은 점 말로 쓰기" placeholder="말로 해도 돼요: 옆이 조금 더 짧게"><button class="btn2" data-a="say">바꾸기</button></div>
+${st.from==='ask'?`<button class="link" data-a="topick" style="display:block;margin:6px auto 0">다 별로예요 · 사진 9장에서 직접 고를래요</button>`:''}
 ${st.msg?`<p class="toast">${esc(st.msg)}</p>`:''}`;
 }else if(st.scr==='detail'){
 const x=D[st.cur],pk=picks(),pv=pk.length?nearest([...st.fxs,...pk]):null;
@@ -365,7 +367,10 @@ if(act==='gchg'){st.g=st.g==='f'?'m':'f';if(st.scr==='pick'){st.liked.clear();st
 if(act==='ex'){st.q=EX[st.ph%EX.length];st.ph++;render();return}
 if(act==='go'||act==='lucky'){
 const q=act==='go'?$('q').value.trim():'';
-const g=st.g;reset();st.g=g;st.q=q;st.rules=q?kwRules(q):[];interpret();nine();go('pick');return}
+const g=st.g;reset();st.g=g;st.q=q;st.rules=q?kwRules(q):[];interpret();
+if(st.rules.length){st.from='ask';st.hist=[];setCur(best().id);go('result');return}
+st.from='pick';st.msg0=q?'이 말은 아직 잘 못 알아들어서, 사진으로 골라 볼게요.':'';nine();go('pick');return}
+if(act==='topick'){st.from='pick';st.msg0='';nine();go('pick');return}
 if(act==='like'){st.liked.has(i)?st.liked.delete(i):st.liked.add(i);render();return}
 if(act==='more'){st.dis.push(...st.shown.filter(x=>!st.liked.has(x.id)));nine();go('pick');return}
 if(act==='done'){
@@ -376,7 +381,7 @@ st.hist=[];setCur(best().id);go('result');return}
 if(act==='opt'){snap();const y=D[i];P.forEach(k=>{st.t[k]=st.t[k]*.7+y[k]*.3;st.w[k]+=.4});setCur(i);go('result');return}
 if(act==='back'){
 if(st.scr==='card'){go('result');return}
-const h=st.hist.pop();if(h){Object.assign(st,{cur:h.cur,img:h.img,mods:h.mods,fxs:h.fxs,ph2:h.ph2,msg:''});go('result')}else go('pick');return}
+const h=st.hist.pop();if(h){Object.assign(st,{cur:h.cur,img:h.img,mods:h.mods,fxs:h.fxs,ph2:h.ph2,msg:''});go('result')}else go(st.from==='ask'?'ask':'pick');return}
 if(act==='detail'){st.sel={};st.msg='';go('detail');return}
 if(act==='dback'){st.sel={};st.msg='';go('result');return}
 if(act==='cell'){st.sel[b.dataset.p]=b.dataset.d||null;render();return}
@@ -388,7 +393,7 @@ const r=kwTweak(t);
 if(!r){st.msg='아직 이 말은 잘 못 알아들어요. 짧게·길게·볼륨·이마·컬 같은 말로 써 주세요.';render();return}
 applyFx(r.fx,[t.slice(0,16)]);st.sel={};st.msg='';go('result');return}
 if(act==='ok'){go('card');return}
-if(act==='home'){const g=st.g;reset();st.g=g;go('ask');return}
+if(act==='home'){const g=st.g;reset();st.g=g;st.from='';st.msg0='';go('ask');return}
 if(act==='copy'){const x=D[st.cur];const txt=`[상담 카드] ${x.name} (${st.g==='f'?'여자':'남자'})\n손님이 한 말: ${st.q||'-'}\n디자이너님께:\n- ${[x.spec,...st.mods.map(m=>'추가 요청: '+m),...specs(modded())].join('\n- ')}\n알게 된 취향: ${taste().join(', ')||'-'}`;
 const done=m=>{b.textContent=m};
 try{navigator.clipboard.writeText(txt).then(()=>done('복사됐어요'),()=>done('복사가 막혔어요'))}catch(_){done('복사가 막혔어요')}
